@@ -74,7 +74,7 @@ func (h *hostInfoMap) connHandle(conn net.Conn) {
 		remoteAddr = conn.RemoteAddr().String()
 	}
 	log.Debugf("Processing connection from: %s", remoteAddr)
-	conn.SetReadDeadline(time.Now().Add(time.Second * time.Duration(cfg.Thresholds.ConnectionTimout)))
+	conn.SetReadDeadline(time.Now().Add(time.Second * time.Duration(cfg.Thresholds.ConnectionTimeout)))
 	b, err := bufio.NewReader(conn).ReadBytes('\n')
 	if err != nil {
 		if errors.Is(err, os.ErrDeadlineExceeded) {

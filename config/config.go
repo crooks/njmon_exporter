@@ -41,7 +41,7 @@ type Config struct {
 		// AliveTimeout is the period of time (in seconds) a host is considered alive without checking in.
 		AliveTimeout int `yaml:"alive_timeout"`
 		// ConnectionTimeout is the maximum time (in seconds) to wait for data.
-		ConnectionTimout int `yaml:"connection_timeout"`
+		ConnectionTimeout int `yaml:"connection_timeout"`
 	} `yaml:"thresholds"`
 }
 
@@ -53,20 +53,23 @@ func ParseConfig(filename string) (*Config, error) {
 	}
 	defer file.Close()
 
-	config := &Config{}
-	d := yaml.NewDecoder(file)
-	if err := d.Decode(&config); err != nil {
+	cfg := new(Config)
+	if err := yaml.NewDecoder(file).Decode(cfg); err != nil {
 		return nil, err
 	}
-	return config, nil
+	return cfg, nil
 }
 
-// parseFlags processes arguments passed on the command line in the format
-// standard format: --foo=bar
+// ParseFlags processes the arguments passed on the command line, in the standard format: --foo=bar
 func ParseFlags() *Flags {
 	f := new(Flags)
-	flag.StringVar(&f.Config, "config", "njmon_exporter.yml", "Path to njmon_exporter configuration file")
-	flag.BoolVar(&f.Debug, "debug", false, "Expand logging with Debug level messaging and format")
+	addFlags(flag.CommandLine, f)
 	flag.Parse()
 	return f
+}
+
+// addFlags defines the command line flags on fs, storing their values in f.
+func addFlags(fs *flag.FlagSet, f *Flags) {
+	fs.StringVar(&f.Config, "config", "njmon_exporter.yml", "Path to njmon_exporter configuration file")
+	fs.BoolVar(&f.Debug, "debug", false, "Expand logging with Debug level messaging and format")
 }
