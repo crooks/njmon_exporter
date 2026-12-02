@@ -67,478 +67,100 @@ var (
 	systemUptime   *prometheus.GaugeVec
 )
 
+// initCollectors creates and registers all the njmon Prometheus gauges.  Every gauge is labelled with the hostname
+// ("instance") and the configured instance label, plus any extra labels specific to that gauge.
 func initCollectors() {
 	defaultLabels := []string{"instance", cfg.InstanceLabel.Name}
 	log.Debugf("Default labels: %v", strings.Join(defaultLabels, ","))
 
-	// AIX section
-	aixVersion = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_aix_version",
-			Help: "AIX version number",
-		},
-		defaultLabels,
-	)
+	// gauge creates a GaugeVec with the default labels plus any extras, and registers it.
+	gauge := func(name, help string, extraLabels ...string) *prometheus.GaugeVec {
+		labels := append(append([]string{}, defaultLabels...), extraLabels...)
+		g := prometheus.NewGaugeVec(prometheus.GaugeOpts{Name: name, Help: help}, labels)
+		prometheus.MustRegister(g)
+		return g
+	}
 
-	aixTechLevel = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_aix_techlevel",
-			Help: "AIX technology level",
-		},
-		defaultLabels,
-	)
-	aixServicePack = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_aix_servicepack",
-			Help: "AIX service pack number",
-		},
-		defaultLabels,
-	)
-	// Timestamp
-	clockDrift = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_clock_drift",
-			Help: "Difference between remote UTC and local UTC in seconds",
-		},
-		defaultLabels,
-	)
-	hostUp = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "up",
-			Help: "Returns 0 if a known host has stopped submitting metrics",
-		},
-		defaultLabels,
-	)
-	// CPU Details
-	cpuNumActive = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_details_active",
-			Help: "Number of active CPUs",
-		},
-		defaultLabels,
-	)
-	cpuNumConf = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_details_configured",
-			Help: "Number of configured CPUs",
-		},
-		defaultLabels,
-	)
-	cpuMHz = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_details_mhz",
-			Help: "CPU speed in MHz",
-		},
-		defaultLabels,
-	)
-	// CPU Utilization
-	cpuTotIdle = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_total_idle",
-			Help: "Percentage of CPU cycles spent idle",
-		},
-		defaultLabels,
-	)
-	cpuTotKern = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_total_kern",
-			Help: "Percentage of CPU cycles spent on kernel",
-		},
-		defaultLabels,
-	)
-	cpuTotUser = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_total_user",
-			Help: "Percentage of CPU cycles spent on user",
-		},
-		defaultLabels,
-	)
-	cpuTotWait = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_total_wait",
-			Help: "Percentage of CPU cycles spent waiting",
-		},
-		defaultLabels,
-	)
-	// CPU Logical
-	cpuLogIdle = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_logical_idle",
-			Help: "Percentage of logical CPU cycles spent idle",
-		},
-		append(defaultLabels, "cpu"),
-	)
-	cpuLogSys = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_logical_sys",
-			Help: "Percentage of logical CPU cycles spent on sys",
-		},
-		append(defaultLabels, "cpu"),
-	)
-	cpuLogUser = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_logical_user",
-			Help: "Percentage of logical CPU cycles spent on user",
-		},
-		append(defaultLabels, "cpu"),
-	)
-	cpuLogWait = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_logical_wait",
-			Help: "Percentage of logical CPU cycles spent waiting",
-		},
-		append(defaultLabels, "cpu"),
-	)
-	// CPU Physical
-	cpuPhysMax = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_physical_max",
-			Help: "Number of physical CPUs installed",
-		},
-		defaultLabels,
-	)
-	cpuPhysOnline = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_physical_online",
-			Help: "Number of physical CPUs online",
-		},
-		defaultLabels,
-	)
-	// CPU Virtual
-	cpuVirtMin = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_virtual_min",
-			Help: "Minimum number of virtual CPUs in the LPAR",
-		},
-		defaultLabels,
-	)
-	cpuVirtMax = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_virtual_max",
-			Help: "Maximum number of virtual CPUs in the LPAR",
-		},
-		defaultLabels,
-	)
-	cpuVirtDesired = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_virtual_desired",
-			Help: "Desired number of virtual CPUs in the LPAR",
-		},
-		defaultLabels,
-	)
-	cpuVirtOnline = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_cpu_virtual_online",
-			Help: "Online number of virtual CPUs in the LPAR",
-		},
-		defaultLabels,
-	)
+	// Host status
+	hostUp = gauge("up", "Returns 0 if a known host has stopped submitting metrics")
+	clockDrift = gauge("njmon_clock_drift", "Difference between remote UTC and local UTC in seconds")
+	systemUptime = gauge("njmon_system_uptime", "System uptime in seconds")
+
+	// AIX
+	aixVersion = gauge("njmon_aix_version", "AIX version number")
+	aixTechLevel = gauge("njmon_aix_techlevel", "AIX technology level")
+	aixServicePack = gauge("njmon_aix_servicepack", "AIX service pack number")
+
+	// CPU details
+	cpuNumActive = gauge("njmon_cpu_details_active", "Number of active CPUs")
+	cpuNumConf = gauge("njmon_cpu_details_configured", "Number of configured CPUs")
+	cpuMHz = gauge("njmon_cpu_details_mhz", "CPU speed in MHz")
+
+	// CPU utilization
+	cpuTotIdle = gauge("njmon_cpu_total_idle", "Percentage of CPU cycles spent idle")
+	cpuTotKern = gauge("njmon_cpu_total_kern", "Percentage of CPU cycles spent on kernel")
+	cpuTotUser = gauge("njmon_cpu_total_user", "Percentage of CPU cycles spent on user")
+	cpuTotWait = gauge("njmon_cpu_total_wait", "Percentage of CPU cycles spent waiting")
+
+	// CPU logical
+	cpuLogIdle = gauge("njmon_cpu_logical_idle", "Percentage of logical CPU cycles spent idle", "cpu")
+	cpuLogSys = gauge("njmon_cpu_logical_sys", "Percentage of logical CPU cycles spent on sys", "cpu")
+	cpuLogUser = gauge("njmon_cpu_logical_user", "Percentage of logical CPU cycles spent on user", "cpu")
+	cpuLogWait = gauge("njmon_cpu_logical_wait", "Percentage of logical CPU cycles spent waiting", "cpu")
+
+	// CPU physical
+	cpuPhysMax = gauge("njmon_cpu_physical_max", "Number of physical CPUs installed")
+	cpuPhysOnline = gauge("njmon_cpu_physical_online", "Number of physical CPUs online")
+
+	// CPU virtual
+	cpuVirtMin = gauge("njmon_cpu_virtual_min", "Minimum number of virtual CPUs in the LPAR")
+	cpuVirtMax = gauge("njmon_cpu_virtual_max", "Maximum number of virtual CPUs in the LPAR")
+	cpuVirtDesired = gauge("njmon_cpu_virtual_desired", "Desired number of virtual CPUs in the LPAR")
+	cpuVirtOnline = gauge("njmon_cpu_virtual_online", "Online number of virtual CPUs in the LPAR")
+
+	// CPU load average
+	loadAvg1 = gauge("njmon_load1", "1m load average")
+	loadAvg5 = gauge("njmon_load5", "5m load average")
+	loadAvg15 = gauge("njmon_load15", "15m load average")
+
 	// Disks
-	diskBlockSize = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_disk_blocksize_bytes",
-			Help: "Blocksize of the disk in Bytes",
-		},
-		append(defaultLabels, "device", "vg"),
-	)
-	diskBusy = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_disk_busy_per_second",
-			Help: "Percent of time the disk is busy",
-		},
-		append(defaultLabels, "device", "vg"),
-	)
-	diskFree = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_disk_free_bytes",
-			Help: "Free space on the disk in Bytes",
-		},
-		append(defaultLabels, "device", "vg"),
-	)
-	diskRead = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_disk_read_bytes_per_second",
-			Help: "Read Bytes per Second",
-		},
-		append(defaultLabels, "device", "vg"),
-	)
-	diskSize = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_disk_size_bytes",
-			Help: "Capacity of the disk in Bytes",
-		},
-		append(defaultLabels, "device", "vg"),
-	)
-	diskWrite = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_disk_write_bytes_per_second",
-			Help: "Write Bytes per Second",
-		},
-		append(defaultLabels, "device", "vg"),
-	)
-	// Filesystems
-	filesystemSize = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_filesystem_size",
-			Help: "Size of the filesystem in Bytes",
-		},
-		append(defaultLabels, "device", "mountpoint"),
-	)
-	filesystemFree = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_filesystem_free",
-			Help: "Available filesystem space in Bytes",
-		},
-		append(defaultLabels, "device", "mountpoint"),
-	)
-	// CPU Load Average
-	loadAvg1 = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_load1",
-			Help: "1m load average",
-		},
-		defaultLabels,
-	)
-	loadAvg5 = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_load5",
-			Help: "5m load average",
-		},
-		defaultLabels,
-	)
-	loadAvg15 = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_load15",
-			Help: "15m load average",
-		},
-		defaultLabels,
-	)
-	// Memory
-	memDesired = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_desired",
-			Help: "Desired memory allocated in Bytes",
-		},
-		defaultLabels,
-	)
-	memMax = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_max",
-			Help: "Memory maximum that can be allocated in Bytes",
-		},
-		defaultLabels,
-	)
-	memMin = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_min",
-			Help: "Minimum maximum that can be allocated in Bytes",
-		},
-		defaultLabels,
-	)
-	memOnline = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_online",
-			Help: "Memory allocated to the system in Bytes",
-		},
-		defaultLabels,
-	)
-	memPgspFree = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_pgsp_free",
-			Help: "Memory pagespace free in Bytes",
-		},
-		defaultLabels,
-	)
-	memPgspRsvd = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_pgsp_rsvd",
-			Help: "Memory pagespace reserved in Bytes",
-		},
-		defaultLabels,
-	)
-	memPgspTotal = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_pgsp_total",
-			Help: "Memory pagespace total in Bytes",
-		},
-		defaultLabels,
-	)
-	memRealFree = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_real_free",
-			Help: "Memory real free in Bytes",
-		},
-		defaultLabels,
-	)
-	memRealInUse = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_real_inuse",
-			Help: "Memory real in-use in Bytes",
-		},
-		defaultLabels,
-	)
-	memRealPinned = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_real_pinned",
-			Help: "Memory real pinned in Bytes",
-		},
-		defaultLabels,
-	)
-	memRealProcess = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_real_process",
-			Help: "Memory real process in Bytes",
-		},
-		defaultLabels,
-	)
-	memRealSystem = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_real_system",
-			Help: "Memory real system in Bytes",
-		},
-		defaultLabels,
-	)
-	memRealTotal = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_real_total",
-			Help: "Memory real total in Bytes",
-		},
-		defaultLabels,
-	)
-	memRealUser = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_real_user",
-			Help: "Memory real user in Bytes",
-		},
-		defaultLabels,
-	)
-	// Memory Paging
-	memPageFaults = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_page_faults",
-			Help: "Number of page faults",
-		},
-		append(defaultLabels, "psize"),
-	)
-	memPageIns = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_page_ins",
-			Help: "Number of pages paged in",
-		},
-		append(defaultLabels, "psize"),
-	)
-	memPageOuts = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_mem_page_outs",
-			Help: "Number of pages paged out",
-		},
-		append(defaultLabels, "psize"),
-	)
-	netPktRx = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_net_pkt_rx_total",
-			Help: "Network packet receive rate",
-		},
-		append(defaultLabels, "interface"),
-	)
-	netPktRxDrp = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_net_pkt_rx_drop",
-			Help: "Network total RX packets dropped",
-		},
-		append(defaultLabels, "interface"),
-	)
-	netPktTx = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_net_pkt_tx_total",
-			Help: "Network packet transmit rate",
-		},
-		append(defaultLabels, "interface"),
-	)
-	netPktTxDrp = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_net_pkt_tx_drop",
-			Help: "Network total TX packets dropped",
-		},
-		append(defaultLabels, "interface"),
-	)
-	netBpsRx = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_net_bps_rx",
-			Help: "Network bytes/s receive rate",
-		},
-		append(defaultLabels, "interface"),
-	)
-	netBpsTx = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_net_bps_tx",
-			Help: "Network bytes/s transmit rate",
-		},
-		append(defaultLabels, "interface"),
-	)
-	systemUptime = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "njmon_system_uptime",
-			Help: "System uptime in seconds",
-		},
-		defaultLabels,
-	)
+	diskBlockSize = gauge("njmon_disk_blocksize_bytes", "Blocksize of the disk in Bytes", "device", "vg")
+	diskBusy = gauge("njmon_disk_busy_per_second", "Percent of time the disk is busy", "device", "vg")
+	diskFree = gauge("njmon_disk_free_bytes", "Free space on the disk in Bytes", "device", "vg")
+	diskRead = gauge("njmon_disk_read_bytes_per_second", "Read Bytes per Second", "device", "vg")
+	diskSize = gauge("njmon_disk_size_bytes", "Capacity of the disk in Bytes", "device", "vg")
+	diskWrite = gauge("njmon_disk_write_bytes_per_second", "Write Bytes per Second", "device", "vg")
 
-	prometheus.MustRegister(aixVersion)
-	prometheus.MustRegister(aixTechLevel)
-	prometheus.MustRegister(aixServicePack)
-	prometheus.MustRegister(clockDrift)
-	prometheus.MustRegister(cpuNumActive)
-	prometheus.MustRegister(cpuNumConf)
-	prometheus.MustRegister(cpuMHz)
-	prometheus.MustRegister(cpuTotIdle)
-	prometheus.MustRegister(cpuTotKern)
-	prometheus.MustRegister(cpuTotUser)
-	prometheus.MustRegister(cpuTotWait)
-	prometheus.MustRegister(cpuLogIdle)
-	prometheus.MustRegister(cpuLogSys)
-	prometheus.MustRegister(cpuLogUser)
-	prometheus.MustRegister(cpuLogWait)
-	prometheus.MustRegister(cpuPhysMax)
-	prometheus.MustRegister(cpuPhysOnline)
-	prometheus.MustRegister(cpuVirtDesired)
-	prometheus.MustRegister(cpuVirtMax)
-	prometheus.MustRegister(cpuVirtMin)
-	prometheus.MustRegister(cpuVirtOnline)
-	prometheus.MustRegister(diskBlockSize)
-	prometheus.MustRegister(diskBusy)
-	prometheus.MustRegister(diskFree)
-	prometheus.MustRegister(diskRead)
-	prometheus.MustRegister(diskSize)
-	prometheus.MustRegister(diskWrite)
-	prometheus.MustRegister(filesystemSize)
-	prometheus.MustRegister(filesystemFree)
-	prometheus.MustRegister(hostUp)
-	prometheus.MustRegister(loadAvg1)
-	prometheus.MustRegister(loadAvg5)
-	prometheus.MustRegister(loadAvg15)
-	prometheus.MustRegister(memDesired)
-	prometheus.MustRegister(memMax)
-	prometheus.MustRegister(memMin)
-	prometheus.MustRegister(memOnline)
-	prometheus.MustRegister(memPageFaults)
-	prometheus.MustRegister(memPageIns)
-	prometheus.MustRegister(memPageOuts)
-	prometheus.MustRegister(memPgspFree)
-	prometheus.MustRegister(memPgspRsvd)
-	prometheus.MustRegister(memPgspTotal)
-	prometheus.MustRegister(memRealFree)
-	prometheus.MustRegister(memRealInUse)
-	prometheus.MustRegister(memRealPinned)
-	prometheus.MustRegister(memRealProcess)
-	prometheus.MustRegister(memRealSystem)
-	prometheus.MustRegister(memRealTotal)
-	prometheus.MustRegister(memRealUser)
-	prometheus.MustRegister(netBpsRx)
-	prometheus.MustRegister(netBpsTx)
-	prometheus.MustRegister(netPktRx)
-	prometheus.MustRegister(netPktRxDrp)
-	prometheus.MustRegister(netPktTx)
-	prometheus.MustRegister(netPktTxDrp)
-	prometheus.MustRegister(systemUptime)
+	// Filesystems
+	filesystemSize = gauge("njmon_filesystem_size", "Size of the filesystem in Bytes", "device", "mountpoint")
+	filesystemFree = gauge("njmon_filesystem_free", "Available filesystem space in Bytes", "device", "mountpoint")
+
+	// Memory
+	memDesired = gauge("njmon_mem_desired", "Desired memory allocated in Bytes")
+	memMax = gauge("njmon_mem_max", "Memory maximum that can be allocated in Bytes")
+	memMin = gauge("njmon_mem_min", "Minimum maximum that can be allocated in Bytes")
+	memOnline = gauge("njmon_mem_online", "Memory allocated to the system in Bytes")
+	memPgspFree = gauge("njmon_mem_pgsp_free", "Memory pagespace free in Bytes")
+	memPgspRsvd = gauge("njmon_mem_pgsp_rsvd", "Memory pagespace reserved in Bytes")
+	memPgspTotal = gauge("njmon_mem_pgsp_total", "Memory pagespace total in Bytes")
+	memRealFree = gauge("njmon_mem_real_free", "Memory real free in Bytes")
+	memRealInUse = gauge("njmon_mem_real_inuse", "Memory real in-use in Bytes")
+	memRealPinned = gauge("njmon_mem_real_pinned", "Memory real pinned in Bytes")
+	memRealProcess = gauge("njmon_mem_real_process", "Memory real process in Bytes")
+	memRealSystem = gauge("njmon_mem_real_system", "Memory real system in Bytes")
+	memRealTotal = gauge("njmon_mem_real_total", "Memory real total in Bytes")
+	memRealUser = gauge("njmon_mem_real_user", "Memory real user in Bytes")
+
+	// Memory paging
+	memPageFaults = gauge("njmon_mem_page_faults", "Number of page faults", "psize")
+	memPageIns = gauge("njmon_mem_page_ins", "Number of pages paged in", "psize")
+	memPageOuts = gauge("njmon_mem_page_outs", "Number of pages paged out", "psize")
+
+	// Network
+	netPktRx = gauge("njmon_net_pkt_rx_total", "Network packet receive rate", "interface")
+	netPktRxDrp = gauge("njmon_net_pkt_rx_drop", "Network total RX packets dropped", "interface")
+	netPktTx = gauge("njmon_net_pkt_tx_total", "Network packet transmit rate", "interface")
+	netPktTxDrp = gauge("njmon_net_pkt_tx_drop", "Network total TX packets dropped", "interface")
+	netBpsRx = gauge("njmon_net_bps_rx", "Network bytes/s receive rate", "interface")
+	netBpsTx = gauge("njmon_net_bps_tx", "Network bytes/s transmit rate", "interface")
 }

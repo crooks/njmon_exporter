@@ -1,0 +1,228 @@
+# HELP njmon_aix_servicepack AIX service pack number
+# TYPE njmon_aix_servicepack gauge
+njmon_aix_servicepack{instance="hostA",role="prod"} 3
+njmon_aix_servicepack{instance="hostB",role="other"} 3
+# HELP njmon_aix_techlevel AIX technology level
+# TYPE njmon_aix_techlevel gauge
+njmon_aix_techlevel{instance="hostA",role="prod"} 5
+njmon_aix_techlevel{instance="hostB",role="other"} 5
+# HELP njmon_aix_version AIX version number
+# TYPE njmon_aix_version gauge
+njmon_aix_version{instance="hostA",role="prod"} 7.2
+njmon_aix_version{instance="hostB",role="other"} 7.2
+# HELP njmon_cpu_details_active Number of active CPUs
+# TYPE njmon_cpu_details_active gauge
+njmon_cpu_details_active{instance="hostA",role="prod"} 4
+njmon_cpu_details_active{instance="hostB",role="other"} 4
+# HELP njmon_cpu_details_configured Number of configured CPUs
+# TYPE njmon_cpu_details_configured gauge
+njmon_cpu_details_configured{instance="hostA",role="prod"} 8
+njmon_cpu_details_configured{instance="hostB",role="other"} 8
+# HELP njmon_cpu_details_mhz CPU speed in MHz
+# TYPE njmon_cpu_details_mhz gauge
+njmon_cpu_details_mhz{instance="hostA",role="prod"} 3504
+njmon_cpu_details_mhz{instance="hostB",role="other"} 3504
+# HELP njmon_cpu_logical_idle Percentage of logical CPU cycles spent idle
+# TYPE njmon_cpu_logical_idle gauge
+njmon_cpu_logical_idle{cpu="cpu0",instance="hostA",role="prod"} 0.555
+njmon_cpu_logical_idle{cpu="cpu0",instance="hostB",role="other"} 0.555
+njmon_cpu_logical_idle{cpu="cpu1",instance="hostA",role="prod"} 0.97
+njmon_cpu_logical_idle{cpu="cpu1",instance="hostB",role="other"} 0.97
+# HELP njmon_cpu_logical_sys Percentage of logical CPU cycles spent on sys
+# TYPE njmon_cpu_logical_sys gauge
+njmon_cpu_logical_sys{cpu="cpu0",instance="hostA",role="prod"} 0.111
+njmon_cpu_logical_sys{cpu="cpu0",instance="hostB",role="other"} 0.111
+njmon_cpu_logical_sys{cpu="cpu1",instance="hostA",role="prod"} 0.01
+njmon_cpu_logical_sys{cpu="cpu1",instance="hostB",role="other"} 0.01
+# HELP njmon_cpu_logical_user Percentage of logical CPU cycles spent on user
+# TYPE njmon_cpu_logical_user gauge
+njmon_cpu_logical_user{cpu="cpu0",instance="hostA",role="prod"} 0.33299999999999996
+njmon_cpu_logical_user{cpu="cpu0",instance="hostB",role="other"} 0.33299999999999996
+njmon_cpu_logical_user{cpu="cpu1",instance="hostA",role="prod"} 0.017
+njmon_cpu_logical_user{cpu="cpu1",instance="hostB",role="other"} 0.017
+# HELP njmon_cpu_logical_wait Percentage of logical CPU cycles spent waiting
+# TYPE njmon_cpu_logical_wait gauge
+njmon_cpu_logical_wait{cpu="cpu0",instance="hostA",role="prod"} 0.001
+njmon_cpu_logical_wait{cpu="cpu0",instance="hostB",role="other"} 0.001
+njmon_cpu_logical_wait{cpu="cpu1",instance="hostA",role="prod"} 0.003
+njmon_cpu_logical_wait{cpu="cpu1",instance="hostB",role="other"} 0.003
+# HELP njmon_cpu_physical_max Number of physical CPUs installed
+# TYPE njmon_cpu_physical_max gauge
+njmon_cpu_physical_max{instance="hostA",role="prod"} 8
+njmon_cpu_physical_max{instance="hostB",role="other"} 8
+# HELP njmon_cpu_physical_online Number of physical CPUs online
+# TYPE njmon_cpu_physical_online gauge
+njmon_cpu_physical_online{instance="hostA",role="prod"} 4
+njmon_cpu_physical_online{instance="hostB",role="other"} 4
+# HELP njmon_cpu_total_idle Percentage of CPU cycles spent idle
+# TYPE njmon_cpu_total_idle gauge
+njmon_cpu_total_idle{instance="hostA",role="prod"} 0.873
+njmon_cpu_total_idle{instance="hostB",role="other"} 0.873
+# HELP njmon_cpu_total_kern Percentage of CPU cycles spent on kernel
+# TYPE njmon_cpu_total_kern gauge
+njmon_cpu_total_kern{instance="hostA",role="prod"} 0.047
+njmon_cpu_total_kern{instance="hostB",role="other"} 0.047
+# HELP njmon_cpu_total_user Percentage of CPU cycles spent on user
+# TYPE njmon_cpu_total_user gauge
+njmon_cpu_total_user{instance="hostA",role="prod"} 0.071
+njmon_cpu_total_user{instance="hostB",role="other"} 0.071
+# HELP njmon_cpu_total_wait Percentage of CPU cycles spent waiting
+# TYPE njmon_cpu_total_wait gauge
+njmon_cpu_total_wait{instance="hostA",role="prod"} 0.009000000000000001
+njmon_cpu_total_wait{instance="hostB",role="other"} 0.009000000000000001
+# HELP njmon_cpu_virtual_desired Desired number of virtual CPUs in the LPAR
+# TYPE njmon_cpu_virtual_desired gauge
+njmon_cpu_virtual_desired{instance="hostA",role="prod"} 4
+njmon_cpu_virtual_desired{instance="hostB",role="other"} 4
+# HELP njmon_cpu_virtual_max Maximum number of virtual CPUs in the LPAR
+# TYPE njmon_cpu_virtual_max gauge
+njmon_cpu_virtual_max{instance="hostA",role="prod"} 8
+njmon_cpu_virtual_max{instance="hostB",role="other"} 8
+# HELP njmon_cpu_virtual_min Minimum number of virtual CPUs in the LPAR
+# TYPE njmon_cpu_virtual_min gauge
+njmon_cpu_virtual_min{instance="hostA",role="prod"} 1
+njmon_cpu_virtual_min{instance="hostB",role="other"} 1
+# HELP njmon_cpu_virtual_online Online number of virtual CPUs in the LPAR
+# TYPE njmon_cpu_virtual_online gauge
+njmon_cpu_virtual_online{instance="hostA",role="prod"} 4
+njmon_cpu_virtual_online{instance="hostB",role="other"} 4
+# HELP njmon_disk_blocksize_bytes Blocksize of the disk in Bytes
+# TYPE njmon_disk_blocksize_bytes gauge
+njmon_disk_blocksize_bytes{device="hdisk0",instance="hostA",role="prod",vg="rootvg"} 512
+njmon_disk_blocksize_bytes{device="hdisk0",instance="hostB",role="other",vg="rootvg"} 512
+# HELP njmon_disk_busy_per_second Percent of time the disk is busy
+# TYPE njmon_disk_busy_per_second gauge
+njmon_disk_busy_per_second{device="hdisk0",instance="hostA",role="prod",vg="rootvg"} 12.5
+njmon_disk_busy_per_second{device="hdisk0",instance="hostB",role="other",vg="rootvg"} 12.5
+# HELP njmon_disk_free_bytes Free space on the disk in Bytes
+# TYPE njmon_disk_free_bytes gauge
+njmon_disk_free_bytes{device="hdisk0",instance="hostA",role="prod",vg="rootvg"} 1.294467072e+09
+njmon_disk_free_bytes{device="hdisk0",instance="hostB",role="other",vg="rootvg"} 1.294467072e+09
+# HELP njmon_disk_read_bytes_per_second Read Bytes per Second
+# TYPE njmon_disk_read_bytes_per_second gauge
+njmon_disk_read_bytes_per_second{device="hdisk0",instance="hostA",role="prod",vg="rootvg"} 1.572864e+06
+njmon_disk_read_bytes_per_second{device="hdisk0",instance="hostB",role="other",vg="rootvg"} 1.572864e+06
+# HELP njmon_disk_size_bytes Capacity of the disk in Bytes
+# TYPE njmon_disk_size_bytes gauge
+njmon_disk_size_bytes{device="hdisk0",instance="hostA",role="prod",vg="rootvg"} 6.8719476736e+10
+njmon_disk_size_bytes{device="hdisk0",instance="hostB",role="other",vg="rootvg"} 6.8719476736e+10
+# HELP njmon_disk_write_bytes_per_second Write Bytes per Second
+# TYPE njmon_disk_write_bytes_per_second gauge
+njmon_disk_write_bytes_per_second{device="hdisk0",instance="hostA",role="prod",vg="rootvg"} 262144
+njmon_disk_write_bytes_per_second{device="hdisk0",instance="hostB",role="other",vg="rootvg"} 262144
+# HELP njmon_filesystem_free Available filesystem space in Bytes
+# TYPE njmon_filesystem_free gauge
+njmon_filesystem_free{device="/dev/hd4",instance="hostA",mountpoint="/",role="prod"} 5.373952e+08
+njmon_filesystem_free{device="/dev/hd4",instance="hostB",mountpoint="/",role="other"} 5.373952e+08
+# HELP njmon_filesystem_size Size of the filesystem in Bytes
+# TYPE njmon_filesystem_size gauge
+njmon_filesystem_size{device="/dev/hd4",instance="hostA",mountpoint="/",role="prod"} 2.147483648e+09
+njmon_filesystem_size{device="/dev/hd4",instance="hostB",mountpoint="/",role="other"} 2.147483648e+09
+# HELP njmon_load1 1m load average
+# TYPE njmon_load1 gauge
+njmon_load1{instance="hostA",role="prod"} 1.5
+njmon_load1{instance="hostB",role="other"} 1.5
+# HELP njmon_load15 15m load average
+# TYPE njmon_load15 gauge
+njmon_load15{instance="hostA",role="prod"} 0.75
+njmon_load15{instance="hostB",role="other"} 0.75
+# HELP njmon_load5 5m load average
+# TYPE njmon_load5 gauge
+njmon_load5{instance="hostA",role="prod"} 1.25
+njmon_load5{instance="hostB",role="other"} 1.25
+# HELP njmon_mem_desired Desired memory allocated in Bytes
+# TYPE njmon_mem_desired gauge
+njmon_mem_desired{instance="hostA",role="prod"} 8.589934592e+09
+njmon_mem_desired{instance="hostB",role="other"} 8.589934592e+09
+# HELP njmon_mem_max Memory maximum that can be allocated in Bytes
+# TYPE njmon_mem_max gauge
+njmon_mem_max{instance="hostA",role="prod"} 1.7179869184e+10
+njmon_mem_max{instance="hostB",role="other"} 1.7179869184e+10
+# HELP njmon_mem_min Minimum maximum that can be allocated in Bytes
+# TYPE njmon_mem_min gauge
+njmon_mem_min{instance="hostA",role="prod"} 1.073741824e+09
+njmon_mem_min{instance="hostB",role="other"} 1.073741824e+09
+# HELP njmon_mem_online Memory allocated to the system in Bytes
+# TYPE njmon_mem_online gauge
+njmon_mem_online{instance="hostA",role="prod"} 8.589934592e+09
+njmon_mem_online{instance="hostB",role="other"} 8.589934592e+09
+# HELP njmon_mem_page_faults Number of page faults
+# TYPE njmon_mem_page_faults gauge
+njmon_mem_page_faults{instance="hostA",psize="4KB",role="prod"} 11
+njmon_mem_page_faults{instance="hostB",psize="4KB",role="other"} 11
+# HELP njmon_mem_page_ins Number of pages paged in
+# TYPE njmon_mem_page_ins gauge
+njmon_mem_page_ins{instance="hostA",psize="4KB",role="prod"} 22
+njmon_mem_page_ins{instance="hostB",psize="4KB",role="other"} 22
+# HELP njmon_mem_page_outs Number of pages paged out
+# TYPE njmon_mem_page_outs gauge
+njmon_mem_page_outs{instance="hostA",psize="4KB",role="prod"} 33
+njmon_mem_page_outs{instance="hostB",psize="4KB",role="other"} 33
+# HELP njmon_mem_pgsp_free Memory pagespace free in Bytes
+# TYPE njmon_mem_pgsp_free gauge
+njmon_mem_pgsp_free{instance="hostA",role="prod"} 409600
+njmon_mem_pgsp_free{instance="hostB",role="other"} 409600
+# HELP njmon_mem_pgsp_rsvd Memory pagespace reserved in Bytes
+# TYPE njmon_mem_pgsp_rsvd gauge
+njmon_mem_pgsp_rsvd{instance="hostA",role="prod"} 819200
+njmon_mem_pgsp_rsvd{instance="hostB",role="other"} 819200
+# HELP njmon_mem_pgsp_total Memory pagespace total in Bytes
+# TYPE njmon_mem_pgsp_total gauge
+njmon_mem_pgsp_total{instance="hostA",role="prod"} 1.2288e+06
+njmon_mem_pgsp_total{instance="hostB",role="other"} 1.2288e+06
+# HELP njmon_mem_real_free Memory real free in Bytes
+# TYPE njmon_mem_real_free gauge
+njmon_mem_real_free{instance="hostA",role="prod"} 1.6384e+06
+njmon_mem_real_free{instance="hostB",role="other"} 1.6384e+06
+# HELP njmon_mem_real_inuse Memory real in-use in Bytes
+# TYPE njmon_mem_real_inuse gauge
+njmon_mem_real_inuse{instance="hostA",role="prod"} 2.048e+06
+njmon_mem_real_inuse{instance="hostB",role="other"} 2.048e+06
+# HELP njmon_mem_real_pinned Memory real pinned in Bytes
+# TYPE njmon_mem_real_pinned gauge
+njmon_mem_real_pinned{instance="hostA",role="prod"} 2.4576e+06
+njmon_mem_real_pinned{instance="hostB",role="other"} 2.4576e+06
+# HELP njmon_mem_real_process Memory real process in Bytes
+# TYPE njmon_mem_real_process gauge
+njmon_mem_real_process{instance="hostA",role="prod"} 2.8672e+06
+njmon_mem_real_process{instance="hostB",role="other"} 2.8672e+06
+# HELP njmon_mem_real_system Memory real system in Bytes
+# TYPE njmon_mem_real_system gauge
+njmon_mem_real_system{instance="hostA",role="prod"} 3.2768e+06
+njmon_mem_real_system{instance="hostB",role="other"} 3.2768e+06
+# HELP njmon_mem_real_total Memory real total in Bytes
+# TYPE njmon_mem_real_total gauge
+njmon_mem_real_total{instance="hostA",role="prod"} 3.6864e+06
+njmon_mem_real_total{instance="hostB",role="other"} 3.6864e+06
+# HELP njmon_mem_real_user Memory real user in Bytes
+# TYPE njmon_mem_real_user gauge
+njmon_mem_real_user{instance="hostA",role="prod"} 4.096e+06
+njmon_mem_real_user{instance="hostB",role="other"} 4.096e+06
+# HELP njmon_net_bps_rx Network bytes/s receive rate
+# TYPE njmon_net_bps_rx gauge
+njmon_net_bps_rx{instance="hostA",interface="en0",role="prod"} 1000
+njmon_net_bps_rx{instance="hostB",interface="en0",role="other"} 1000
+# HELP njmon_net_bps_tx Network bytes/s transmit rate
+# TYPE njmon_net_bps_tx gauge
+njmon_net_bps_tx{instance="hostA",interface="en0",role="prod"} 2000
+njmon_net_bps_tx{instance="hostB",interface="en0",role="other"} 2000
+# HELP njmon_net_pkt_rx_drop Network total RX packets dropped
+# TYPE njmon_net_pkt_rx_drop gauge
+njmon_net_pkt_rx_drop{instance="hostA",interface="en0",role="prod"} 1
+njmon_net_pkt_rx_drop{instance="hostB",interface="en0",role="other"} 1
+# HELP njmon_net_pkt_rx_total Network packet receive rate
+# TYPE njmon_net_pkt_rx_total gauge
+njmon_net_pkt_rx_total{instance="hostA",interface="en0",role="prod"} 10
+njmon_net_pkt_rx_total{instance="hostB",interface="en0",role="other"} 10
+# HELP njmon_net_pkt_tx_drop Network total TX packets dropped
+# TYPE njmon_net_pkt_tx_drop gauge
+njmon_net_pkt_tx_drop{instance="hostA",interface="en0",role="prod"} 2
+njmon_net_pkt_tx_drop{instance="hostB",interface="en0",role="other"} 2
+# HELP njmon_net_pkt_tx_total Network packet transmit rate
+# TYPE njmon_net_pkt_tx_total gauge
+njmon_net_pkt_tx_total{instance="hostA",interface="en0",role="prod"} 20
+njmon_net_pkt_tx_total{instance="hostB",interface="en0",role="other"} 20
+# HELP njmon_system_uptime System uptime in seconds
+# TYPE njmon_system_uptime gauge
+njmon_system_uptime{instance="hostA",role="prod"} 273900
+njmon_system_uptime{instance="hostB",role="other"} 273900
